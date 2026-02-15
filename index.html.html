@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Dashboard - Tools & Interview Questions</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        code {
+            font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .dark ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // Lucide Icons as SVG components
+        const Search = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+        );
+
+        const Moon = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+        );
+
+        const Sun = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+        );
+
+        const ChevronDown = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+        );
+
+        const ChevronRight = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        const BookOpen = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+        );
+
+        const MessageSquare = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+        );
+
+        const Layers = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+        );
+
+        const DevOpsDashboard = () => {
+            const [darkMode, setDarkMode] = useState(false);
+            const [activeTab, setActiveTab] = useState('tools');
+            const [selectedTool, setSelectedTool] = useState('docker');
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedCategory, setSelectedCategory] = useState('all');
+            const [selectedDifficulty, setSelectedDifficulty] = useState('all');
+            const [expandedQuestions, setExpandedQuestions] = useState(new Set());
+
+            // Tools data
+            const tools = {
+                docker: {
+                    name: 'Docker',
+                    category: 'Containerization',
+                    version: '25.0.0',
+                    icon: '🐳',
+                    description: 'Docker is a platform for developing, shipping, and running applications in containers. Containers package software with all dependencies, ensuring consistency across environments.',
+                    keyFeatures: [
+                        'Lightweight containerization',
+                        'Image-based deployment',
+                        'Docker Compose for multi-container apps',
+                        'Docker Hub registry',
+                        'Cross-platform support'
+                    ],
+                    commonCommands: [
+                        { cmd: 'docker build -t myapp .', desc: 'Build an image from Dockerfile' },
+                        { cmd: 'docker run -d -p 8080:80 nginx', desc: 'Run container in detached mode' },
+                        { cmd: 'docker ps -a', desc: 'List all containers' },
+                        { cmd: 'docker logs <container>', desc: 'View container logs' },
+                        { cmd: 'docker exec -it <container> bash', desc: 'Execute command in container' }
+                    ],
+                    useCases: [
+                        'Microservices deployment',
+                        'Development environment consistency',
+                        'CI/CD pipelines',
+                        'Application isolation'
+                    ]
+                },
+                kubernetes: {
+                    name: 'Kubernetes',
+                    category: 'Orchestration',
+                    version: '1.29',
+                    icon: '☸️',
+                    description: 'Kubernetes (K8s) is an open-source container orchestration platform that automates deployment, scaling, and management of containerized applications.',
+                    keyFeatures: [
+                        'Automatic bin packing',
+                        'Self-healing capabilities',
+                        'Horizontal scaling',
+                        'Service discovery and load balancing',
+                        'Automated rollouts and rollbacks'
+                    ],
+                    commonCommands: [
+                        { cmd: 'kubectl get pods', desc: 'List all pods' },
+                        { cmd: 'kubectl apply -f deployment.yaml', desc: 'Apply configuration' },
+                        { cmd: 'kubectl scale deployment myapp --replicas=3', desc: 'Scale deployment' },
+                        { cmd: 'kubectl logs <pod-name>', desc: 'View pod logs' },
+                        { cmd: 'kubectl describe pod <pod-name>', desc: 'Get detailed pod info' }
+                    ],
+                    useCases: [
+                        'Container orchestration at scale',
+                        'Multi-cloud deployments',
+                        'Microservices management',
+                        'Automated scaling'
+                    ]
+                },
+                terraform: {
+                    name: 'Terraform',
+                    category: 'Infrastructure as Code',
+                    version: '1.7.0',
+                    icon: '🏗️',
+                    description: 'Terraform is an infrastructure as code tool that lets you define and provision infrastructure using a declarative configuration language.',
+                    keyFeatures: [
+                        'Multi-cloud support',
+                        'State management',
+                        'Plan and apply workflow',
+                        'Module reusability',
+                        'Provider ecosystem'
+                    ],
+                    commonCommands: [
+                        { cmd: 'terraform init', desc: 'Initialize Terraform working directory' },
+                        { cmd: 'terraform plan', desc: 'Preview infrastructure changes' },
+                        { cmd: 'terraform apply', desc: 'Apply infrastructure changes' },
+                        { cmd: 'terraform destroy', desc: 'Destroy managed infrastructure' },
+                        { cmd: 'terraform state list', desc: 'List resources in state' }
+                    ],
+                    useCases: [
+                        'Cloud infrastructure provisioning',
+                        'Multi-cloud management',
+                        'Infrastructure versioning',
+                        'Disaster recovery'
+                    ]
+                },
+                jenkins: {
+                    name: 'Jenkins',
+                    category: 'CI/CD',
+                    version: '2.440',
+                    icon: '🔧',
+                    description: 'Jenkins is an open-source automation server that enables developers to build, test, and deploy software through continuous integration and delivery pipelines.',
+                    keyFeatures: [
+                        'Extensible plugin architecture',
+                        'Pipeline as code (Jenkinsfile)',
+                        'Distributed builds',
+                        'Easy configuration',
+                        'Rich plugin ecosystem (1800+)'
+                    ],
+                    commonCommands: [
+                        { cmd: 'jenkins-cli build <job-name>', desc: 'Trigger a build' },
+                        { cmd: 'jenkins-cli list-jobs', desc: 'List all jobs' },
+                        { cmd: 'jenkins-cli console <job>', desc: 'View console output' }
+                    ],
+                    useCases: [
+                        'Automated testing and deployment',
+                        'Continuous integration',
+                        'Build automation',
+                        'Release management'
+                    ]
+                },
+                prometheus: {
+                    name: 'Prometheus',
+                    category: 'Monitoring',
+                    version: '2.49.0',
+                    icon: '📊',
+                    description: 'Prometheus is an open-source monitoring and alerting toolkit designed for reliability and scalability, featuring a multi-dimensional data model and powerful query language.',
+                    keyFeatures: [
+                        'Multi-dimensional time series data',
+                        'PromQL query language',
+                        'Pull-based metrics collection',
+                        'Service discovery',
+                        'Alerting with Alertmanager'
+                    ],
+                    commonCommands: [
+                        { cmd: 'prometheus --config.file=prometheus.yml', desc: 'Start Prometheus' },
+                        { cmd: 'promtool check config prometheus.yml', desc: 'Validate config' }
+                    ],
+                    useCases: [
+                        'Application monitoring',
+                        'Infrastructure metrics',
+                        'Alerting and notifications',
+                        'Performance analysis'
+                    ]
+                },
+                ansible: {
+                    name: 'Ansible',
+                    category: 'Configuration Management',
+                    version: '2.16',
+                    icon: '⚙️',
+                    description: 'Ansible is an agentless automation tool that uses SSH for configuration management, application deployment, and task automation with simple YAML playbooks.',
+                    keyFeatures: [
+                        'Agentless architecture',
+                        'YAML-based playbooks',
+                        'Idempotent operations',
+                        'Large module library',
+                        'Easy to learn'
+                    ],
+                    commonCommands: [
+                        { cmd: 'ansible-playbook site.yml', desc: 'Run playbook' },
+                        { cmd: 'ansible all -m ping', desc: 'Test connectivity' },
+                        { cmd: 'ansible-galaxy install <role>', desc: 'Install role from Galaxy' }
+                    ],
+                    useCases: [
+                        'Configuration management',
+                        'Application deployment',
+                        'Infrastructure orchestration',
+                        'Multi-tier deployments'
+                    ]
+                }
+            };
+
+            // Interview questions data (sample - you can add all 35+ questions here)
+            const interviewQuestions = [
+                {
+                    id: 'docker-001',
+                    question: 'What is the difference between a Docker image and a container?',
+                    category: 'Docker',
+                    difficulty: 'Beginner',
+                    answer: 'A Docker image is a read-only template containing the application code, runtime, libraries, and dependencies. A container is a running instance of an image.',
+                    codeExample: 'docker build -t myapp:1.0 .\ndocker run -d myapp:1.0'
+                },
+                {
+                    id: 'terraform-001',
+                    question: 'What is Terraform and why do we use it?',
+                    category: 'Terraform',
+                    difficulty: 'Beginner',
+                    answer: 'Terraform is an open-source Infrastructure as Code (IaC) tool by HashiCorp that allows you to define, provision, and manage infrastructure across multiple cloud providers.',
+                    codeExample: 'terraform init\nterraform plan\nterraform apply'
+                },
+                {
+                    id: 'ansible-001',
+                    question: 'What is Ansible?',
+                    category: 'Ansible',
+                    difficulty: 'Beginner',
+                    answer: 'Ansible is an open-source automation tool for configuration management, application deployment, and orchestration. It uses YAML playbooks and is agentless.',
+                    codeExample: 'ansible-playbook -i inventory.ini site.yml'
+                },
+                {
+                    id: 'k8s-001',
+                    question: 'What are Pods in Kubernetes?',
+                    category: 'Kubernetes',
+                    difficulty: 'Beginner',
+                    answer: 'A Pod is the smallest deployable unit in Kubernetes, containing one or more containers that share network and storage.',
+                    codeExample: 'kubectl get pods\nkubectl describe pod <pod-name>'
+                }
+            ];
+
+            const toolCategories = {
+                'Containerization': ['docker'],
+                'Orchestration': ['kubernetes'],
+                'Infrastructure as Code': ['terraform'],
+                'CI/CD': ['jenkins'],
+                'Monitoring': ['prometheus'],
+                'Configuration Management': ['ansible']
+            };
+
+            const filteredQuestions = useMemo(() => {
+                return interviewQuestions.filter(q => {
+                    const matchesSearch = q.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        q.answer.toLowerCase().includes(searchTerm.toLowerCase());
+                    const matchesCategory = selectedCategory === 'all' || q.category === selectedCategory;
+                    const matchesDifficulty = selectedDifficulty === 'all' || q.difficulty === selectedDifficulty;
+                    return matchesSearch && matchesCategory && matchesDifficulty;
+                });
+            }, [searchTerm, selectedCategory, selectedDifficulty, interviewQuestions]);
+
+            const toggleQuestion = (id) => {
+                const newExpanded = new Set(expandedQuestions);
+                if (newExpanded.has(id)) {
+                    newExpanded.delete(id);
+                } else {
+                    newExpanded.add(id);
+                }
+                setExpandedQuestions(newExpanded);
+            };
+
+            const getDifficultyColor = (difficulty) => {
+                const colors = {
+                    'Beginner': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+                    'Intermediate': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+                    'Advanced': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                };
+                return colors[difficulty] || '';
+            };
+
+            const categories = ['all', ...new Set(interviewQuestions.map(q => q.category))];
+            const difficulties = ['all', 'Beginner', 'Intermediate', 'Advanced'];
+
+            return (
+                <div className={`min-h-screen ${darkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+                    {/* Header */}
+                    <header className={`sticky top-0 z-50 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-b`}>
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex justify-between items-center h-16">
+                                <div className="flex items-center">
+                                    <Layers className={`w-8 h-8 ${darkMode ? 'text-blue-400' : 'text-blue-600'}`} />
+                                    <h1 className={`ml-3 text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                        DevOps Dashboard
+                                    </h1>
+                                </div>
+
+                                <div className="flex items-center space-x-4">
+                                    <div className="relative">
+                                        <Search className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} />
+                                        <input
+                                            type="text"
+                                            placeholder="Search..."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                            className={`pl-10 pr-4 py-2 rounded-lg ${darkMode ? 'bg-gray-700 text-white placeholder-gray-400' : 'bg-gray-100 text-gray-900 placeholder-gray-500'} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                                        />
+                                    </div>
+
+                                    <button
+                                        onClick={() => setDarkMode(!darkMode)}
+                                        className={`p-2 rounded-lg ${darkMode ? 'bg-gray-700 text-yellow-400' : 'bg-gray-200 text-gray-700'} hover:opacity-80 transition-opacity`}
+                                    >
+                                        {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Tab Navigation */}
+                            <div className="flex space-x-8 -mb-px">
+                                <button
+                                    onClick={() => setActiveTab('tools')}
+                                    className={`flex items-center space-x-2 py-4 border-b-2 font-medium transition-colors ${activeTab === 'tools'
+                                            ? `${darkMode ? 'border-blue-400 text-blue-400' : 'border-blue-600 text-blue-600'}`
+                                            : `${darkMode ? 'border-transparent text-gray-400 hover:text-gray-300' : 'border-transparent text-gray-500 hover:text-gray-700'}`
+                                        }`}
+                                >
+                                    <BookOpen className="w-5 h-5" />
+                                    <span>Tools Documentation</span>
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('questions')}
+                                    className={`flex items-center space-x-2 py-4 border-b-2 font-medium transition-colors ${activeTab === 'questions'
+                                            ? `${darkMode ? 'border-blue-400 text-blue-400' : 'border-blue-600 text-blue-600'}`
+                                            : `${darkMode ? 'border-transparent text-gray-400 hover:text-gray-300' : 'border-transparent text-gray-500 hover:text-gray-700'}`
+                                        }`}
+                                >
+                                    <MessageSquare className="w-5 h-5" />
+                                    <span>Interview Questions</span>
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div className="flex">
+                        {/* Sidebar */}
+                        {activeTab === 'tools' && (
+                            <aside className={`w-64 min-h-[calc(100vh-8rem)] ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border-r p-4`}>
+                                <h2 className={`text-lg font-semibold mb-4 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                    Categories
+                                </h2>
+                                {Object.entries(toolCategories).map(([category, toolIds]) => (
+                                    <div key={category} className="mb-4">
+                                        <h3 className={`text-sm font-medium mb-2 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                                            {category}
+                                        </h3>
+                                        <div className="space-y-1">
+                                            {toolIds.map(toolId => (
+                                                <button
+                                                    key={toolId}
+                                                    onClick={() => setSelectedTool(toolId)}
+                                                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${selectedTool === toolId
+                                                            ? `${darkMode ? 'bg-blue-600 text-white' : 'bg-blue-100 text-blue-900'}`
+                                                            : `${darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-100'}`
+                                                        }`}
+                                                >
+                                                    <span className="mr-2">{tools[toolId].icon}</span>
+                                                    {tools[toolId].name}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </aside>
+                        )}
+
+                        {/* Main Content */}
+                        <main className="flex-1 p-8">
+                            {activeTab === 'tools' && (
+                                <div className={`${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-lg shadow-lg p-8`}>
+                                    <div className="flex items-start justify-between mb-6">
+                                        <div className="flex items-center">
+                                            <span className="text-5xl mr-4">{tools[selectedTool].icon}</span>
+                                            <div>
+                                                <h2 className={`text-3xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                                    {tools[selectedTool].name}
+                                                </h2>
+                                                <p className={`mt-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                                                    {tools[selectedTool].category} • v{tools[selectedTool].version}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mb-8">
+                                        <h3 className={`text-xl font-semibold mb-3 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                            Overview
+                                        </h3>
+                                        <p className={`${darkMode ? 'text-gray-300' : 'text-gray-700'} leading-relaxed`}>
+                                            {tools[selectedTool].description}
+                                        </p>
+                                    </div>
+
+                                    <div className="mb-8">
+                                        <h3 className={`text-xl font-semibold mb-3 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                            Key Features
+                                        </h3>
+                                        <ul className="space-y-2">
+                                            {tools[selectedTool].keyFeatures.map((feature, idx) => (
+                                                <li key={idx} className={`flex items-start ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                                                    <span className="text-blue-500 mr-2">✓</span>
+                                                    {feature}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div className="mb-8">
+                                        <h3 className={`text-xl font-semibold mb-3 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                            Common Commands
+                                        </h3>
+                                        <div className="space-y-3">
+                                            {tools[selectedTool].commonCommands.map((cmd, idx) => (
+                                                <div key={idx} className={`${darkMode ? 'bg-gray-900' : 'bg-gray-50'} rounded-lg p-4`}>
+                                                    <code className={`block mb-2 ${darkMode ? 'text-green-400' : 'text-green-700'} font-mono text-sm`}>
+                                                        {cmd.cmd}
+                                                    </code>
+                                                    <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                                                        {cmd.desc}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3 className={`text-xl font-semibold mb-3 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                            Common Use Cases
+                                        </h3>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            {tools[selectedTool].useCases.map((useCase, idx) => (
+                                                <div key={idx} className={`${darkMode ? 'bg-gray-700' : 'bg-blue-50'} rounded-lg p-3`}>
+                                                    <p className={`text-sm ${darkMode ? 'text-gray-200' : 'text-gray-800'}`}>
+                                                        {useCase}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'questions' && (
+                                <div>
+                                    <div className={`${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-lg shadow-lg p-6 mb-6`}>
+                                        <h2 className={`text-xl font-semibold mb-4 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                            Filters
+                                        </h2>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label className={`block text-sm font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                                                    Category
+                                                </label>
+                                                <select
+                                                    value={selectedCategory}
+                                                    onChange={(e) => setSelectedCategory(e.target.value)}
+                                                    className={`w-full px-3 py-2 rounded-lg ${darkMode ? 'bg-gray-700 text-white border-gray-600' : 'bg-gray-50 text-gray-900 border-gray-300'} border focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                                                >
+                                                    {categories.map(cat => (
+                                                        <option key={cat} value={cat}>
+                                                            {cat === 'all' ? 'All Categories' : cat}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className={`block text-sm font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                                                    Difficulty
+                                                </label>
+                                                <select
+                                                    value={selectedDifficulty}
+                                                    onChange={(e) => setSelectedDifficulty(e.target.value)}
+                                                    className={`w-full px-3 py-2 rounded-lg ${darkMode ? 'bg-gray-700 text-white border-gray-600' : 'bg-gray-50 text-gray-900 border-gray-300'} border focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                                                >
+                                                    {difficulties.map(diff => (
+                                                        <option key={diff} value={diff}>
+                                                            {diff === 'all' ? 'All Levels' : diff}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        {filteredQuestions.map(question => (
+                                            <div
+                                                key={question.id}
+                                                className={`${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-lg shadow-lg overflow-hidden`}
+                                            >
+                                                <button
+                                                    onClick={() => toggleQuestion(question.id)}
+                                                    className="w-full text-left p-6 hover:opacity-80 transition-opacity"
+                                                >
+                                                    <div className="flex items-start justify-between">
+                                                        <div className="flex-1">
+                                                            <div className="flex items-center space-x-3 mb-2">
+                                                                <span className={`px-3 py-1 rounded-full text-xs font-medium ${getDifficultyColor(question.difficulty)}`}>
+                                                                    {question.difficulty}
+                                                                </span>
+                                                                <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                                                                    {question.category}
+                                                                </span>
+                                                            </div>
+                                                            <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                                                                {question.question}
+                                                            </h3>
+                                                        </div>
+                                                        {expandedQuestions.has(question.id) ? (
+                                                            <ChevronDown className={`w-5 h-5 ${darkMode ? 'text-gray-400' : 'text-gray-600'} flex-shrink-0`} />
+                                                        ) : (
+                                                            <ChevronRight className={`w-5 h-5 ${darkMode ? 'text-gray-400' : 'text-gray-600'} flex-shrink-0`} />
+                                                        )}
+                                                    </div>
+                                                </button>
+
+                                                {expandedQuestions.has(question.id) && (
+                                                    <div className={`px-6 pb-6 ${darkMode ? 'border-gray-700' : 'border-gray-200'} border-t`}>
+                                                        <div className="pt-4">
+                                                            <h4 className={`text-sm font-semibold mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                                                                Answer:
+                                                            </h4>
+                                                            <p className={`${darkMode ? 'text-gray-300' : 'text-gray-700'} leading-relaxed mb-4`}>
+                                                                {question.answer}
+                                                            </p>
+                                                            {question.codeExample && (
+                                                                <>
+                                                                    <h4 className={`text-sm font-semibold mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                                                                        Example:
+                                                                    </h4>
+                                                                    <pre className={`${darkMode ? 'bg-gray-900' : 'bg-gray-50'} rounded-lg p-4 overflow-x-auto`}>
+                                                                        <code className={`text-sm ${darkMode ? 'text-green-400' : 'text-green-700'} font-mono`}>
+                                                                            {question.codeExample}
+                                                                        </code>
+                                                                    </pre>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </main>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<DevOpsDashboard />, document.getElementById('root'));
+    </script>
+</body>
+</html>
